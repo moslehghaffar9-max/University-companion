@@ -2022,4 +2022,22 @@ document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME'){try{guard(e
 </script>
 <script>try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script>
 <style>#googleBtn,#googleBtn+.fine{display:none!important}</style>
+<script>
+(()=>{
+// Keep the screen on while the timer is running (study or break).
+let lock=null,busy=false;
+async function sync(){const want=(timerState==='study'||timerState==='break')&&document.visibilityState==='visible';
+ if(busy||!('wakeLock' in navigator))return;busy=true;
+ try{if(want&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen');else if(!want&&lock){await lock.release();lock=null}}catch(e){}busy=false}
+setInterval(sync,1000);document.addEventListener('visibilitychange',sync);document.addEventListener('click',()=>setTimeout(sync,50),true);
+// Change the display name.
+const host=document.getElementById('logout')?.parentElement;if(!host)return;
+const box=document.createElement('div');box.className='card';
+const t=document.createElement('b');t.textContent='اسمك في التطبيق';
+const n=document.createElement('input');n.className='field';n.maxLength=30;n.value=data.name;
+const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='حفظ الاسم';
+b.onclick=()=>{const v=n.value.trim().replace(/[<>&"'`]/g,'');if(!v)return toast('اكتب اسمك أولاً');data.name=n.value=v;save();renderAll();toast('تم حفظ الاسم')};
+box.append(t,n,b);host.before(box);
+})();
+</script>
 </body></html>
